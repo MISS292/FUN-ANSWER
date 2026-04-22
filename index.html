@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Game Condong Kepala - Roti (Dwibahasa)</title>
+
+  <style>
+    body {
+      font-family: "Comic Sans MS", Arial, sans-serif;
+      margin: 0;
+      background: linear-gradient(to bottom, #e6f7ff, #fff5e6);
+      text-align: center;
+    }
+
+    header {
+      background: #ff8c42;
+      color: white;
+      padding: 14px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      padding: 15px;
+    }
+
+    .instructions {
+      background: white;
+      border-radius: 15px;
+      padding: 12px;
+      border: 3px dashed #ff8c42;
+      margin-bottom: 12px;
+      font-size: 16px;
+    }
+
+    .instructions b {
+      color: #0077cc;
+    }
+
+    .panel {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 10px 15px;
+      border: 2px solid #0077cc;
+      min-width: 150px;
+      font-size: 16px;
+    }
+
+    .game {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .box {
+      flex: 1;
+      background: white;
+      border-radius: 18px;
+      padding: 15px;
+      border: 4px solid #0077cc;
+      min-height: 250px;
+      font-size: 18px;
+      font-weight: bold;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .box span {
+      font-size: 28px;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .cameraBox {
+      flex: 1;
+      background: white;
+      border-radius: 18px;
+      padding: 10px;
+      border: 4px solid #ff8c42;
+      min-height: 250px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    video {
+      width: 320px;
+      height: 240px;
+      border-radius: 12px;
+      border: 3px solid #ff8c42;
+      background: black;
+      transform: scaleX(-1); /* FLIP MIRROR CAMERA */
+      margin: auto;
+    }
+
+    .question {
+      background: white;
+      margin-top: 15px;
+      padding: 15px;
+      border-radius: 18px;
+      border: 4px solid #00aa44;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .question .en {
+      font-size: 16px;
+      font-weight: normal;
+      margin-top: 8px;
+      color: #444;
+    }
+
+    .btn {
+      padding: 12px 16px;
+      margin: 5px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      background: #00aa44;
+      color: white;
+      font-size: 15px;
+    }
+
+    .btn:hover { background: #008833; }
+
+    .btnStop {
+      background: #cc0000;
+    }
+
+    .btnStop:hover {
+      background: #990000;
+    }
+
+    .feedback {
+      font-size: 30px;
+      margin-top: 12px;
+      min-height: 40px;
+      font-weight: bold;
+    }
+
+    .explain {
+      font-size: 18px;
+      margin-top: 5px;
+      min-height: 40px;
+      color: #222;
+    }
+
+    .emoji {
+      font-size: 55px;
+      min-height: 70px;
+      margin-top: 8px;
+    }
+
+    footer {
+      font-size: 12px;
+      margin-top: 12px;
+      color: #555;
+      padding-bottom: 15px;
+    }
+
+    /* Cute bounce animation */
+    .bounce {
+      animation: bounce 0.6s infinite alternate;
+    }
+
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-12px); }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>🍞 GAME CONDONG KEPALA - BETUL ATAU SALAH (DWIBAHASA)</header>
+
+<div class="container">
+
+  <div class="instructions">
+    <p>📌 <b>Condong KIRI</b> = Pilih <b>A (Salah)</b></p>
+    <p>📌 <b>Condong KANAN</b> = Pilih <b>B (Betul)</b></p>
+    <p>🎥 Pastikan muka jelas di kamera. Condong perlahan ya 😊</p>
+  </div>
+
+  <!-- SCORE PANEL -->
+  <div class="panel">
+    <div class="card">⭐ Markah: <span id="score">0</span></div>
+    <div class="card">📌 Soalan: <span id="index">1</span>/30</div>
+    <div class="card">🧠 Condong: <span id="tilt">Neutral</span></div>
+    <div class="card">🎁 Mata Rawak: <span id="points">-</span></div>
+  </div>
+
+  <!-- GAME AREA -->
+  <div class="game">
+
+    <!-- LEFT -->
+    <div class="box" id="boxA">
+      <span>A</span>
+      ❌ SALAH<br>(FALSE)
+    </div>
+
+    <!-- CAMERA -->
+    <div class="cameraBox">
+      <video id="video" autoplay playsinline muted></video>
+      <p style="font-size:12px;margin:6px;">📷 Kamera di tengah (Flip Mirror)</p>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="box" id="boxB">
+      <span>B</span>
+      ✅ BETUL<br>(TRUE)
+    </div>
+
+  </div>
+
+  <!-- QUESTION -->
+  <div class="question" id="questionBox"></div>
+
+  <div class="emoji" id="emoji"></div>
+  <div class="feedback" id="feedback"></div>
+  <div class="explain" id="explain"></div>
+
+  <!-- BUTTONS -->
+  <div style="margin-top:10px;">
+    <button class="btn" id="start">📷 MULA KAMERA</button>
+    <button class="btn btnStop" id="stop">🛑 STOP KAMERA</button>
+    <button class="btn" id="next">➡️ SOALAN SETERUSNYA</button>
+    <button class="btn" id="reset">🔄 RESET GAME</button>
+  </div>
+
+  <footer>
+    ⚠️ Nota: Kamera hanya boleh berfungsi melalui HTTPS atau Live Server (localhost).  
+    Tiada gambar atau data disimpan.
+  </footer>
+
+</div>
+
+<!-- MediaPipe -->
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+
+<script>
+/*****************************************************************
+ * SOALAN DWIBAHASA (BOLEH EDIT / TAMBAH / BUANG)
+ * A = Salah, B = Betul
+ *****************************************************************/
+const questions = [
+  { qBM: "Yis digunakan untuk membantu doh mengembang.", qEN: "Yeast is used to help the dough rise.", correct: "B" },
+  { qBM: "Tepung High Protein adalah bahan utama dalam kebanyakan roti.", qEN: "High-protein flour is the main ingredient in most breads.", correct: "B" },
+  { qBM: "Garam berfungsi untuk mempercepatkan tindakan yis.", qEN: "Salt helps speed up yeast activity.", correct: "A" },
+  { qBM: "Air suam membantu mengaktifkan yis dengan lebih baik.", qEN: "Warm water helps activate yeast better.", correct: "B" },
+  { qBM: "Gula memberi makanan kepada yis untuk menghasilkan gas karbon dioksida.", qEN: "Sugar feeds yeast to produce carbon dioxide gas.", correct: "B" },
+  { qBM: "Menguli doh bertujuan untuk membentuk gluten.", qEN: "Kneading dough helps form gluten.", correct: "B" },
+  { qBM: "Gluten menjadikan roti lebih lembut dan anjal.", qEN: "Gluten makes bread softer and stretchy.", correct: "B" },
+  { qBM: "Doh yang tidak diuli boleh menyebabkan roti menjadi keras.", qEN: "Dough that is not kneaded can make bread hard.", correct: "B" },
+  { qBM: "Proofing ialah proses membakar roti di dalam oven.", qEN: "Proofing is the process of baking bread in the oven.", correct: "A" },
+  { qBM: "Pengembangan adalah satu proses menghasilkan gas yang membuatkan doh naik.", qEN: "Rising is the process of producing gas that makes the dough rise.", correct: "B" },
+  { qBM: "Mentega atau marjerin boleh menambah rasa dan kelembutan roti.", qEN: "Butter or margarine can add flavour and softness to bread.", correct: "B" },
+  { qBM: "Susu boleh digunakan untuk menghasilkan roti yang lebih beraroma.", qEN: "Milk can be used to make bread more aromatic.", correct: "B" },
+  { qBM: "Roti yang baik perlu dibakar pada suhu yang terlalu rendah supaya tidak hangus.", qEN: "Good bread should be baked at a very low temperature so it will not burn.", correct: "A" },
+  { qBM: "Suhu oven mempengaruhi warna kerak roti.", qEN: "Oven temperature affects the colour of the bread crust.", correct: "B" },
+  { qBM: "Roti yang dibakar terlalu lama akan menjadi kering dan keras.", qEN: "Bread baked too long will become dry and hard.", correct: "B" },
+  { qBM: "Menyapu telur pada permukaan roti boleh menghasilkan warna keemasan.", qEN: "Brushing egg on the bread surface can make it golden.", correct: "B" },
+  { qBM: "Doh perlu direhatkan selepas diuli.", qEN: "Dough needs to rest after kneading.", correct: "B" },
+  { qBM: "Doh yang direhatkan akan menjadi lebih mudah dibentuk.", qEN: "Rested dough becomes easier to shape.", correct: "B" },
+  { qBM: "Kebersihan tangan tidak penting semasa membuat roti.", qEN: "Hand hygiene is not important when making bread.", correct: "A" },
+  { qBM: "Penggunaan apron dapat menjaga kebersihan semasa penyediaan roti.", qEN: "Wearing an apron helps maintain cleanliness during bread preparation.", correct: "B" },
+  { qBM: "Peralatan seperti penimbang penting untuk memastikan sukatan tepat.", qEN: "Tools like a weighing scale are important for accurate measurements.", correct: "B" },
+  { qBM: "Sukatan bahan yang tidak tepat boleh menjejaskan hasil roti.", qEN: "Incorrect measurements can affect the quality of bread.", correct: "B" },
+  { qBM: "Tepung perlu diayak untuk membuang ketulan dan memasukkan udara.", qEN: "Flour should be sifted to remove lumps and add air.", correct: "B" },
+  { qBM: "Mengayak tepung boleh membantu roti menjadi lebih ringan.", qEN: "Sifting flour can help bread become lighter.", correct: "B" },
+  { qBM: "Yis mati jika dicampur dengan air yang terlalu panas.", qEN: "Yeast dies if mixed with water that is too hot.", correct: "B" },
+  { qBM: "Doh roti biasanya perlu dibiarkan sehingga naik dua kali ganda.", qEN: "Bread dough usually needs to rise until it doubles in size.", correct: "B" },
+  { qBM: "Roti yang siap dibakar perlu disejukkan sebelum dibungkus.", qEN: "Freshly baked bread should be cooled before packing.", correct: "B" },
+  { qBM: "Susu perlu disapu setelah dibakar.", qEN: "Milk should be brushed after baking.", correct: "A" },
+  { qBM: "Roti yang disimpan dalam bekas kedap udara boleh tahan lebih lama.", qEN: "Bread stored in an airtight container can last longer.", correct: "B" },
+  { qBM: "Penyimpanan roti di tempat lembap boleh menyebabkan roti cepat berkulat.", qEN: "Storing bread in a humid place can make it mold faster.", correct: "B" }
+];
+
+/*****************************************************************
+ * GAME VARIABLES
+ *****************************************************************/
+let i = 0;
+let score = 0;
+let locked = false;
+
+/*****************************************************************
+ * UI ELEMENTS
+ *****************************************************************/
+const questionBox = document.getElementById("questionBox");
+const scoreEl = document.getElementById("score");
+const indexEl = document.getElementById("index");
+const tiltEl = document.getElementById("tilt");
+const pointsEl = document.getElementById("points");
+const feedbackEl = document.getElementById("feedback");
+const explainEl = document.getElementById("explain");
+const emojiEl = document.getElementById("emoji");
+
+const boxA = document.getElementById("boxA");
+const boxB = document.getElementById("boxB");
+
+function loadQuestion() {
+  questionBox.innerHTML = `
+    <div>${questions[i].qBM}</div>
+    <div class="en">(${questions[i].qEN})</div>
+  `;
+
+  indexEl.textContent = (i + 1);
+  feedbackEl.textContent = "";
+  explainEl.textContent = "";
+  emojiEl.textContent = "";
+  pointsEl.textContent = "-";
+
+  boxA.style.borderColor = "#0077cc";
+  boxB.style.borderColor = "#0077cc";
+}
+
+loadQuestion();
+
+/*****************************************************************
+ * SOUND EFFECTS (NO FILES)
+ *****************************************************************/
+function playHappySound() {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(800, ctx.currentTime);
+  gain.gain.setValueAtTime(0.25, ctx.currentTime);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc.start();
+  osc.frequency.setValueAtTime(1000, ctx.currentTime + 0.15);
+  osc.stop(ctx.currentTime + 0.3);
+}
+
+function playSadSound() {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  osc.type = "sawtooth";
+  osc.frequency.setValueAtTime(250, ctx.currentTime);
+  gain.gain.setValueAtTime(0.3, ctx.currentTime);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc.start();
+  osc.frequency.setValueAtTime(120, ctx.currentTime + 0.25);
+  osc.stop(ctx.currentTime + 0.45);
+}
+
+/*****************************************************************
+ * EFFECTS
+ *****************************************************************/
+function showCelebration() {
+  emojiEl.classList.add("bounce");
+  emojiEl.textContent = "🎉✨🥳🎊";
+  setTimeout(() => {
+    emojiEl.textContent = "";
+    emojiEl.classList.remove("bounce");
+  }, 1200);
+}
+
+function showSadEffect() {
+  emojiEl.classList.add("bounce");
+  emojiEl.textContent = "😢💔🙈";
+  setTimeout(() => {
+    emojiEl.textContent = "";
+    emojiEl.classList.remove("bounce");
+  }, 1200);
+}
+
+/*****************************************************************
+ * CAMERA + FACE MESH
+ *****************************************************************/
+let camera = null;
+let faceMesh = null;
+
+const video = document.getElementById("video");
+const TILT_THRESHOLD = 12; // degree
+
+document.getElementById("start").onclick = async () => {
+  feedbackEl.style.color = "black";
+  feedbackEl.textContent = "📷 Kamera sedang dimulakan...";
+  explainEl.textContent = "Sila beri kebenaran kamera (Allow).";
+
+  faceMesh = new FaceMesh.FaceMesh({
+    locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`
+  });
+
+  faceMesh.setOptions({
+    maxNumFaces: 1,
+    refineLandmarks: true,
+    minDetectionConfidence: 0.6,
+    minTrackingConfidence: 0.6
+  });
+
+  faceMesh.onResults(onResults);
+
+  camera = new Camera.Camera(video, {
+    onFrame: async () => {
+      await faceMesh.send({ image: video });
+    },
+    width: 320,
+    height: 240
+  });
+
+  camera.start();
+
+  feedbackEl.textContent = "✅ Kamera ON! Sedia bermain!";
+  explainEl.textContent = "Condong KIRI untuk A, condong KANAN untuk B.";
+};
+
+document.getElementById("stop").onclick = () => {
+  if (camera) {
+    camera.stop();
+    tiltEl.textContent = "Neutral";
+    feedbackEl.style.color = "black";
+    feedbackEl.textContent = "🛑 Kamera OFF.";
+    explainEl.textContent = "";
+  }
+};
+
+/*****************************************************************
+ * HEAD TILT DETECTION
+ *****************************************************************/
+function onResults(results) {
+  if (!results.multiFaceLandmarks || results.multiFaceLandmarks.length === 0) {
+    tiltEl.textContent = "Tiada Muka";
+    return;
+  }
+
+  const lm = results.multiFaceLandmarks[0];
+
+  // eye corner points
+  const leftEye = lm[33];
+  const rightEye = lm[263];
+
+  const dx = rightEye.x - leftEye.x;
+  const dy = rightEye.y - leftEye.y;
+
+  const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+
+  let direction = "Neutral";
+
+  if (angle > TILT_THRESHOLD) direction = "KIRI";
+  if (angle < -TILT_THRESHOLD) direction = "KANAN";
+
+  tiltEl.textContent = direction;
+
+  if (locked) return;
+
+  if (direction === "KIRI") checkAnswer("A");
+  if (direction === "KANAN") checkAnswer("B");
+}
+
+/*****************************************************************
+ * CHECK ANSWER
+ *****************************************************************/
+function checkAnswer(choice) {
+  locked = true;
+
+  const correct = questions[i].correct;
+
+  // highlight selection
+  if (choice === "A") {
+    boxA.style.borderColor = "#ff8c42";
+    boxB.style.borderColor = "#0077cc";
+  } else {
+    boxB.style.borderColor = "#ff8c42";
+    boxA.style.borderColor = "#0077cc";
+  }
+
+  if (choice === correct) {
+    const pts = Math.floor(Math.random() * 5) + 1;
+    score += pts;
+
+    scoreEl.textContent = score;
+    pointsEl.textContent = pts;
+
+    feedbackEl.style.color = "green";
+    feedbackEl.textContent = "✅ BETUL! SYABAS!";
+    explainEl.textContent = "Bagus! Anda menjawab dengan tepat 👍";
+
+    showCelebration();
+    playHappySound();
+
+    setTimeout(() => {
+      nextQuestion();
+      locked = false;
+    }, 1800);
+
+  } else {
+    feedbackEl.style.color = "red";
+    feedbackEl.textContent = "❌ SALAH! CUBA LAGI!";
+    explainEl.textContent = "Tak mengapa. Cuba condong ke arah jawapan yang betul 😊";
+
+    showSadEffect();
+    playSadSound();
+
+    setTimeout(() => {
+      locked = false;
+    }, 1200);
+  }
+}
+
+/*****************************************************************
+ * NEXT QUESTION
+ *****************************************************************/
+function nextQuestion() {
+  i++;
+
+  if (i >= questions.length) {
+    feedbackEl.style.color = "blue";
+    feedbackEl.textContent = "🏁 TAMAT! TAHNIAH!";
+    explainEl.textContent = "Markah akhir anda ialah " + score + " ⭐";
+    emojiEl.textContent = "🏆🎉";
+
+    i = questions.length - 1;
+    return;
+  }
+
+  loadQuestion();
+}
+
+/*****************************************************************
+ * BUTTONS
+ *****************************************************************/
+document.getElementById("next").onclick = () => {
+  nextQuestion();
+};
+
+document.getElementById("reset").onclick = () => {
+  i = 0;
+  score = 0;
+
+  scoreEl.textContent = score;
+  tiltEl.textContent = "Neutral";
+
+  loadQuestion();
+
+  feedbackEl.style.color = "black";
+  feedbackEl.textContent = "🔄 Game telah direset.";
+  explainEl.textContent = "Sedia untuk mula semula!";
+};
+</script>
+
+</body>
+</html>
